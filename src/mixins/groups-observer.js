@@ -10,10 +10,25 @@ export default {
       storeGroup.onMouseMoveListeners.push(nestable.onMouseMove)
     },
 
+    // Called when a list is unmounted, so a list that is gone (or mounted again) does not get the
+    // events of its group any more.
+    unregisterNestable(nestable) {
+      const storeGroup = this._getByGroup(nestable.group)
+      const remove = (listeners, listener) => {
+        const index = listeners.indexOf(listener)
+
+        if (index > -1) listeners.splice(index, 1)
+      }
+
+      remove(storeGroup.onDragStartListeners, nestable.onDragStart)
+      remove(storeGroup.onMouseEnterListeners, nestable.onMouseEnter)
+      remove(storeGroup.onMouseMoveListeners, nestable.onMouseMove)
+    },
+
     notifyDragStart(group, event, item) {
       const storeGroup = this._getByGroup(group)
 
-      for (const listener of storeGroup.onDragStartListeners) {
+      for (const listener of [...storeGroup.onDragStartListeners]) {
         listener(event, item)
       }
     },
@@ -21,7 +36,7 @@ export default {
     notifyMouseEnter(group, event, eventList, item) {
       const storeGroup = this._getByGroup(group)
 
-      for (const listener of storeGroup.onMouseEnterListeners) {
+      for (const listener of [...storeGroup.onMouseEnterListeners]) {
         listener(event, eventList, item)
       }
     },
@@ -29,7 +44,7 @@ export default {
     notifyMouseMove(group, event) {
       const storeGroup = this._getByGroup(group)
 
-      for (const listener of storeGroup.onMouseMoveListeners) {
+      for (const listener of [...storeGroup.onMouseMoveListeners]) {
         listener(event)
       }
     },

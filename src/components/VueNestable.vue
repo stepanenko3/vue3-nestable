@@ -8,7 +8,7 @@
       </Placeholder>
 
       <NestableItem
-        v-for="(item, index) in value"
+        v-for="(item, index) in items"
         :key="item[keyProp]"
         :index="index"
         :item="item"
@@ -38,7 +38,7 @@
   </div>
 </template>
 
-<script type="text/babel">
+<script>
   import NestableItem from './NestableItem.vue'
   import Placeholder from './Placeholder.vue'
   import nestableHelpers from '../mixins/nestable-helpers.js'
@@ -64,10 +64,17 @@
     mixins: [nestableHelpers, groupsObserver, callsHooks],
 
     props: {
+      // v-model
+      modelValue: {
+        type: Array,
+        required: false,
+        default: undefined
+      },
+      // :value + @input, as in version 3.0
       value: {
         type: Array,
-        required: true,
-        default: () => ([])
+        required: false,
+        default: undefined
       },
       threshold: {
         type: Number,
@@ -141,9 +148,14 @@
       }
     },
 
+    emits: ['update:modelValue', 'input', 'change'],
+
     computed: {
+      items() {
+        return this.modelValue ?? this.value ?? []
+      },
       listIsEmpty() {
-        return this.value.length === 0
+        return this.items.length === 0
       },
       itemOptions() {
         return {
@@ -174,18 +186,24 @@
     },
 
     created() {
-      const items = listWithChildren(this.value, this.childrenProp)
-      this.$emit('input', items)
+      const items = listWithChildren(this.items, this.childrenProp)
+      this.emitItems(items)
       this.isDirty = false
 
       this.registerNestable(this)
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
       this.stopTrackMouse()
+      this.unregisterNestable(this)
     },
 
     methods: {
+      emitItems(items) {
+        this.$emit('update:modelValue', items)
+        this.$emit('input', items)
+      },
+
       startTrackMouse() {
         document.addEventListener('mousemove', this.onMouseMove)
         document.addEventListener('mouseup', this.onDragEnd)
@@ -214,7 +232,7 @@
         this.startTrackMouse()
 
         this.dragItem = item
-        this.itemsOld = this.value
+        this.itemsOld = this.items
 
         // Trigger a mouseMove event to update the ghost item with the mouse
         // position
@@ -235,7 +253,7 @@
       },
 
       onKeyDown(event) {
-        if (event.which === 27) {
+        if (event.key === 'Escape' || event.which === 27) {
           // ESC
           this.onDragEnd(null, true)
         }
@@ -347,14 +365,14 @@
 
         if (!this.hook('beforeMove', { dragItem, pathFrom, pathTo: realPathTo })) return
 
-        let items = this.value
+        let items = this.items
 
         items = update(items, removePath)
         items = update(items, insertPath)
 
         this.isDirty = true
         this.pathTo = realPathTo
-        this.$emit('input', items)
+        this.emitItems(items)
       },
 
       tryIncreaseDepth(dragItem) {
@@ -472,7 +490,7 @@
       },
 
       dragApply() {
-        this.$emit('change', this.dragItem, { items: this.value, pathTo: this.pathTo })
+        this.$emit('change', this.dragItem, { items: this.items, pathTo: this.pathTo })
 
         this.pathTo = null
         this.itemsOld = null
@@ -481,7 +499,7 @@
       },
 
       dragRevert() {
-        this.$emit('input', this.itemsOld)
+        this.emitItems(this.itemsOld)
 
         this.pathTo = null
         this.itemsOld = null

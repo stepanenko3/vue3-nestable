@@ -11,7 +11,7 @@
   </div>
 </template>
 
-<script type="text/babel">
+<script>
   import groupsObserver from '../mixins/groups-observer.js'
 
   export default {
@@ -31,27 +31,18 @@
 
     methods: {
       isEmpty(obj) {
-        if (obj == null) return true;
+        if (obj == null) return true
 
-        if (obj.length > 0) return false;
-        if (obj.length === 0) return true;
-
-        for (var key in obj) {
-          if (hasOwnProperty.call(obj, key)) return false;
-        }
-
-        return true;
+        return Object.keys(obj).length === 0
       },
       dragstart(event) {
         const item = this.isEmpty(this.item) ? this.$parent.item : this.item
         this.notifyDragStart(this.group, event, item)
       },
       touchend(event) {
-        console.log(event);
         this.onDragEnd(event)
       },
       touchmove(event) {
-        console.log(event);
         this.notifyMouseMove(this.group, event)
       }
     }

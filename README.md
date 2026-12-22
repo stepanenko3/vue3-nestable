@@ -36,11 +36,19 @@ Drag & drop hierarchical list made as a vue component.
 
 ## Installation
 
-Install the plugin:
+Requires Vue 3.3+.
 
 ```sh
-npm install --save vue3-nestable
-yarn add vue3-nestable
+npm install vue3-nestable
+```
+
+Register both components globally:
+
+```js
+import { createApp } from 'vue'
+import VueNestable from 'vue3-nestable'
+
+createApp(App).use(VueNestable)
 ```
 
 You can also import the components on-demand, if you wish to do so:
@@ -59,6 +67,9 @@ export default {
 
 ## Example
 
+The examples use the default slot and `vue-nestable-handle`; run `npm run dev` for the example app in
+`example/`.
+
 You only need two components: `vue-nestable` which renders the list and
 `vue-nestable-handle` which indicates the area the user can drag the item by.
 
@@ -69,7 +80,7 @@ characters that are invalid in a css class name.
 ```html
 <template>
 
-  <vue-nestable :value="nestableItems" @input="nestableItems = $event">
+  <vue-nestable v-model="nestableItems">
     <template v-slot="slot">
       <vue-nestable-handle>
         {{ slot.item.text }}
@@ -165,12 +176,13 @@ a placeholder.
 ## Events
 
 Events are triggered when an item was moved or when a drag operation was
-completed. When you use `v-model` to bind your data, the `@input` event will
-automatically be handled.
+completed. Bind the list with `v-model` (or, as in version 3.0, `:value` and
+`@input`).
 
 | Event  | Parameters         | Description                                                                                                                                                   |
 | :----- | :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| input  | `value`            | triggered whenever the list changes                                                                                                                           |
+| update:modelValue | `value` | triggered whenever the list changes (`v-model`)                                                                                                     |
+| input  | `value`            | the same, for `:value` + `@input`                                                                                                                             |
 | change | `value`, `options` | triggered when the user dropped the item. `options` is passed as the second parameter in the event and contains the following properties: `{ items, pathTo }` |
 
 

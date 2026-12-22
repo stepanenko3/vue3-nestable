@@ -1,14 +1,32 @@
 {
   "name": "vue3-nestable",
-  "version": "3.0.3",
+  "version": "4.0.0",
   "description": "A simple drag & drop hierarchical list made as a vue component.",
   "author": "Artem Stepanenko <work.stpnnk@gmail.com>",
   "homepage": "https://github.com/stepanenko3/vue3-nestable.git",
   "license": "MIT",
-  "module": "dist/index.umd.js",
-  "main": "dist/index.umd.js",
-  "unpkg": "dist/index.umd.js",
-  "jsdelivr": "dist/index.umd.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stepanenko3/vue3-nestable.git"
+  },
+  "type": "module",
+  "main": "./dist/index.umd.cjs",
+  "module": "./dist/index.es.js",
+  "unpkg": "./dist/index.umd.cjs",
+  "jsdelivr": "./dist/index.umd.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./dist/index.es.js",
+      "require": "./dist/index.umd.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "index.d.ts"
+  ],
   "keywords": [
     "vue",
     "vue 3",
@@ -23,22 +41,29 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 5050",
-    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
+    "test": "vitest run",
+    "lint": "eslint .",
+    "prepublishOnly": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
-    "immutability-helper": "^3.1.1",
-    "path": "^0.12.7",
-    "vue": "^3.2.31"
+    "immutability-helper": "^3.1.1"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^2.3.1",
-    "eslint": "^8.5.0",
-    "eslint-plugin-vue": "^8.2.0",
-    "vite": "^2.9.1"
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   },
-  "browserslist": [
-    "> 1%",
-    "last 2 versions",
-    "not ie < 11"
-  ]
+  "engines": {
+    "node": ">=20.19"
+  }
 }

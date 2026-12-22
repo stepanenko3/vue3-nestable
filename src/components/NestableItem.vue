@@ -27,7 +27,7 @@
   </li>
 </template>
 
-<script type="text/babel">
+<script>
   import groupsObserver from '../mixins/groups-observer.js'
 
   export default {
@@ -82,24 +82,14 @@
         return this.item[this.options.childrenProp] && this.item[this.options.childrenProp].length > 0
       },
 
-      hasHandle() {
-        return !!this.$scopedSlots.handler
-      },
-
       normalizedClassProp() {
         const classProp = this.item[this.options.classProp]
 
         // if the classprop is not set, return an empty array
         if (!classProp) return []
 
-        if (Array.isArray(classProp)) {
-          return classProp
-        } else if (typeof a === 'object') {
-          return [classProp]
-        } else {
-          // String value
-          return [classProp]
-        }
+        // An array, a string or an object ({ 'is-active': true })
+        return Array.isArray(classProp) ? classProp : [classProp]
       },
 
       itemClasses() {

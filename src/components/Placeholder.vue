@@ -6,11 +6,11 @@
   </li>
 </template>
 
-<script type="text/babel">
+<script>
   import groupsObserver from '../mixins/groups-observer.js'
 
   export default {
-    name: 'Placeholder',
+    name: 'NestablePlaceholder',
 
     mixins: [groupsObserver],
 
