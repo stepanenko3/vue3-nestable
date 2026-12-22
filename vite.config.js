@@ -1,10 +1,7 @@
-import { fileURLToPath, URL } from 'url'
-
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import * as path from 'path';
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -13,22 +10,25 @@ export default defineConfig({
     }
   },
   build: {
+    target: 'es2022',
     lib: {
-      entry: path.resolve(__dirname, 'src/main.js'),
+      entry: fileURLToPath(new URL('./src/main.js', import.meta.url)),
       name: 'VueNestable',
-      fileName: (format) => `index.${format}.js`
+      fileName: (format) => (format === 'umd' ? 'index.umd.cjs' : `index.${format}.js`),
+      formats: ['es', 'umd']
     },
-    rollupOptions: {
-      // make sure to externalize deps that shouldn't be bundled
-      // into your library
+    rolldownOptions: {
+      // Vue comes from the app; immutability-helper is small and bundled, so the UMD build works on its own.
       external: ['vue'],
       output: {
-        // Provide global variables to use in the UMD build
-        // for externalized deps
         globals: {
           vue: 'Vue'
-        }
+        },
+        exports: 'named'
       }
     }
+  },
+  test: {
+    environment: 'jsdom'
   }
 })

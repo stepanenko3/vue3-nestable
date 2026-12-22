@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [4.0.0] - unreleased
+
+### Changed
+- Vue is a peer dependency (`^3.3`) instead of a dependency, so the app's Vue is used.
+- Built with Vite 8: `dist/index.es.js` (ES module, was missing: `module` pointed at the UMD file) and
+  `dist/index.umd.cjs`, with an `exports` map and type declarations. Only `dist` is published.
+- Removed the unused `path` dependency, the Vue 2 copies of the components in `src/`, and the webpack and
+  Babel configs. ESLint 10 (flat config).
+
+### Fixed
+- `v-model` works (`modelValue` / `update:modelValue`); `:value` and `@input` still work.
+- The `change` event is declared: Vue 3 also attached `@change` to the root element, so native `change`
+  events of inputs inside the items called the handler with a DOM event.
+- Document listeners and the group listeners are removed when a list is unmounted (`beforeDestroy` does not
+  exist in Vue 3), so an unmounted list no longer reacts to drags in its group.
+- `classProp` objects (`{ active: true }`).
+- Touch events were logged to the console.
+
+### Added
+- Tests (Vitest, Vue Test Utils) and CI; the example app runs with `npm run dev`.
+
 ## [3.0.0] - 15-04-2022
 - Vue 3 support
 

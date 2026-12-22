@@ -1,5 +1,5 @@
 <template>
-  <vue-nestable :value="nestableItems" @input="nestableItems = $event">
+  <vue-nestable v-model="nestableItems">
     <template v-slot="item">
       <vue-nestable-handle>
         {{ item.item.id }} {{ item.item.text }}
@@ -15,7 +15,7 @@
 </template>
 
 <script>
-  import { VueNestable, VueNestableHandle } from './index.js'
+  import { VueNestable, VueNestableHandle } from '../src/main.js'
 
   export default {
     components: {
